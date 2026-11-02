@@ -185,7 +185,10 @@ if (tableOrderForm) {
     try {
       const response = await fetch("/orders/dine-in", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": window.RestaurantCsrf?.getToken() || "",
+        },
         body: JSON.stringify(payload),
       });
       const result = await response.json().catch(() => ({}));

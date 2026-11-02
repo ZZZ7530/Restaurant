@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>表單驗證失效</title>
+</head>
+<body>
+    <main>
+        <h1>表單驗證失效</h1>
+        <p>{{ message }}</p>
+        <p><a href="{{ request.referrer or url_for('public.index') }}">返回上一頁</a></p>
+    </main>
+</body>
+</html>

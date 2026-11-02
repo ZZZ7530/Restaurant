@@ -28,6 +28,12 @@
         <a href="{{ url_for('admin.reservations') }}">查看訂位</a>
         <a href="{{ url_for('admin.orders') }}">查看訂單</a>
         <a href="{{ url_for('admin.menu_form') }}">新增餐點</a>
+        {% if not config.IS_PRODUCTION %}
+        <form method="post" action="{{ url_for('public.test_line') }}">
+            {% include "components/csrf_field.html" %}
+            <button type="submit">測試 LINE 通知</button>
+        </form>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

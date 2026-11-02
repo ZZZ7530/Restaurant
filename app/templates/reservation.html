@@ -22,6 +22,7 @@
 <section class="section">
     <div class="container form-shell">
         <form id="reservationForm" class="row g-3" action="{{ url_for('reservation.create_reservation') }}" method="post">
+            {% include "components/csrf_field.html" %}
             <div class="col-md-6">
                 <label class="form-label" for="customer_name">姓名</label>
                 <input id="customer_name" name="customer_name" class="form-control" required>

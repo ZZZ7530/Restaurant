@@ -12,6 +12,7 @@ from app.services.line_service import LineService
 class TestConfig:
     TESTING = True
     DEBUG = False
+    WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
     RESTAURANT_NAME = "測試餐廳"
     IS_PRODUCTION = False
@@ -227,7 +228,10 @@ def test_test_line_endpoint_disabled_in_production():
     app = create_app(ProductionConfig)
     client = app.test_client()
 
-    response = client.get("/test-line")
+    with client.session_transaction() as session:
+        session["admin_logged_in"] = True
+
+    response = client.post("/test-line")
 
     assert response.status_code == 404
 

@@ -9,6 +9,7 @@ from app.services.menu_service import MenuService
 class BaseAIConfig:
     TESTING = True
     DEBUG = False
+    WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
     RESTAURANT_NAME = "測試餐廳"
     AI_MOCK_MODE = True

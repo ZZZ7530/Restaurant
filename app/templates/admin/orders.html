@@ -51,6 +51,7 @@
                             <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.order_detail', order_id=order.id) }}">查看</a>
                             <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.order_edit', order_id=order.id) }}">編輯</a>
                             <form method="post" action="{{ url_for('admin.order_delete', order_id=order.id) }}" onsubmit="return confirm('確定要刪除此訂單嗎？');">
+                                {% include "components/csrf_field.html" %}
                                 <button class="btn btn-sm btn-outline-danger" type="submit">刪除</button>
                             </form>
                         </div>

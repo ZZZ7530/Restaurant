@@ -8,6 +8,7 @@ from app.services.table_service import TableService
 class TestConfig:
     TESTING = True
     DEBUG = False
+    WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
     RESTAURANT_NAME = "測試餐廳"
     MYSQL_HOST = "localhost"

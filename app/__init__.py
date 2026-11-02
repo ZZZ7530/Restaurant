@@ -7,10 +7,12 @@
 # 口試重點：create_app() 會建立 app、載入設定、註冊 Blueprint。
 # 口試重點：context_processor 讓所有 Jinja2 template 都能使用 restaurant_name。
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template, request
+from flask_wtf.csrf import CSRFError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import Config
+from app.extensions import csrf
 from app.routes.admin_routes import admin_bp
 from app.routes.ai_routes import ai_bp
 from app.routes.order_routes import order_bp
@@ -21,6 +23,7 @@ from app.routes.reservation_routes import reservation_bp
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    csrf.init_app(app)
 
     if app.config.get("TRUST_PROXY_HEADERS"):
         app.wsgi_app = ProxyFix(
@@ -45,5 +48,18 @@ def create_app(config_object=Config):
     @app.errorhandler(ValueError)
     def handle_value_error(error):
         return jsonify({"error": str(error)}), 400
+
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(error):
+        message = "表單驗證已失效，請重新整理頁面後再試。"
+        json_endpoints = {
+            "/reservations",
+            "/orders",
+            "/orders/dine-in",
+            "/api/ai/recommendations",
+        }
+        if request.is_json or request.path in json_endpoints:
+            return jsonify({"ok": False, "error": message, "message": message}), 400
+        return render_template("errors/csrf_error.html", message=message), 400
 
     return app

@@ -53,7 +53,7 @@ def login_post():
     return render_template("admin/login.html", error="帳號或密碼錯誤"), 401
 
 
-@admin_bp.get("/logout")
+@admin_bp.post("/logout")
 @admin_required
 def logout():
     session.clear()

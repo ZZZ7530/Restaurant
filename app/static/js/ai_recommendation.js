@@ -151,7 +151,10 @@
     try {
       const response = await fetch("/api/ai/recommendations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": window.RestaurantCsrf?.getToken() || "",
+        },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });

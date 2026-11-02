@@ -6,6 +6,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 class TestConfig:
     TESTING = True
     DEBUG = False
+    WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
     RESTAURANT_NAME = "測試餐廳"
     MYSQL_HOST = "localhost"
@@ -103,7 +104,7 @@ def test_admin_logout_clears_session(monkeypatch):
     assert login_response.status_code == 302
     assert client.get("/admin/dashboard").status_code == 200
 
-    logout_response = client.get("/admin/logout")
+    logout_response = client.post("/admin/logout")
 
     assert logout_response.status_code == 302
     assert "/admin/login" in logout_response.headers["Location"]

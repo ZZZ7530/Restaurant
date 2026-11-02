@@ -19,6 +19,7 @@
     {% endif %}
 
     <form method="post" action="{{ url_for('admin.reservation_update', reservation_id=reservation.get('id')) if is_edit else url_for('admin.reservation_create') }}">
+        {% include "components/csrf_field.html" %}
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="customer_name">姓名</label>

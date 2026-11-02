@@ -9,6 +9,8 @@
 from flask import Blueprint, abort, current_app, jsonify, render_template, request
 
 from app.repositories.db import get_cursor
+from app.extensions import csrf
+from app.routes.admin_routes import admin_required
 from app.services.menu_service import MenuService
 from app.services.table_service import TableService
 from app.services.line_service import LineService
@@ -57,7 +59,8 @@ def newyear_menu():
     return render_template("newyear-menu.html")
 
 
-@public_bp.get("/test-line")
+@public_bp.post("/test-line")
+@admin_required
 def test_line():
     if current_app.config.get("IS_PRODUCTION"):
         abort(404)
@@ -69,14 +72,11 @@ def test_line():
     if result["ok"]:
         return "LINE \u901a\u77e5\u6e2c\u8a66\u5df2\u9001\u51fa", 200
 
-    return (
-        "LINE \u901a\u77e5\u767c\u9001\u5931\u6557\u3002\n"
-        f"HTTP Status: {result['status_code']}\n"
-        f"Error: {result['error']}"
-    ), 200
+    return "LINE \u901a\u77e5\u767c\u9001\u5931\u6557\u3002\u8acb\u67e5\u770b\u4f3a\u670d\u5668\u7aef\u8a18\u9304\u3002", 200
 
 
 @public_bp.post("/line/webhook")
+@csrf.exempt
 def line_webhook():
     if not current_app.config.get("LINE_CHANNEL_SECRET", "").strip():
         current_app.logger.warning("LINE webhook rejected: channel secret is not configured.")

@@ -72,6 +72,7 @@
             <div class="admin-row-actions mt-3">
                 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.order_detail', order_id=order.id) }}">查看詳情</a>
                 <form method="post" action="{{ url_for('admin.order_delete_permanently', order_id=order.id) }}" onsubmit="return confirm('確定要永久刪除此訂單嗎？此操作無法復原。');">
+                    {% include "components/csrf_field.html" %}
                     <button class="btn btn-sm btn-outline-danger" type="submit">永久刪除</button>
                 </form>
             </div>

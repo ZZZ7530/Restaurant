@@ -50,6 +50,7 @@
                         <div class="admin-row-actions">
                             <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.reservation_edit', reservation_id=reservation.id) }}">編輯</a>
                             <form method="post" action="{{ url_for('admin.reservation_delete', reservation_id=reservation.id) }}" onsubmit="return confirm('確定要刪除此訂位嗎？');">
+                                {% include "components/csrf_field.html" %}
                                 <button class="btn btn-sm btn-outline-danger" type="submit">刪除</button>
                             </form>
                         </div>

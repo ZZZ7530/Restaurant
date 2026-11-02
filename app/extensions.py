@@ -1,1 +1,6 @@
-"""Shared extension placeholders for future Flask integrations."""
+"""Shared Flask extension instances."""
+
+from flask_wtf.csrf import CSRFProtect
+
+
+csrf = CSRFProtect()

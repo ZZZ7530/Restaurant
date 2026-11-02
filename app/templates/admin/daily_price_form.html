@@ -11,6 +11,7 @@
     {% endif %}
 
     <form method="post" action="{{ url_for('admin.daily_price_update', price_id=price.get('id')) if is_edit else url_for('admin.daily_price_create') }}">
+        {% include "components/csrf_field.html" %}
         <label class="form-label" for="item_name">菜名</label>
         <input id="item_name" name="item_name" class="form-control" value="{{ price.get('item_name', '') if price else '' }}" placeholder="例如：蒜蓉龍蝦" required>
 

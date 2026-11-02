@@ -11,6 +11,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}餐廳後台{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}?v=1">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/favicon.png') }}?v=1">
@@ -51,7 +52,10 @@
                 <p class="admin-kicker">Restaurant Admin</p>
                 <h1>{% block page_heading %}餐廳後台{% endblock %}</h1>
             </div>
-            <a class="btn btn-outline-secondary" href="{{ url_for('admin.logout') }}">登出</a>
+            <form method="post" action="{{ url_for('admin.logout') }}">
+                {% include "components/csrf_field.html" %}
+                <button class="btn btn-outline-secondary" type="submit">登出</button>
+            </form>
         </header>
 
         <main class="admin-content">
