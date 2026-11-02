@@ -8,6 +8,7 @@
 # 口試重點：context_processor 讓所有 Jinja2 template 都能使用 restaurant_name。
 
 from flask import Flask, jsonify
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import Config
 from app.routes.admin_routes import admin_bp
@@ -20,6 +21,16 @@ from app.routes.reservation_routes import reservation_bp
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
+
+    if app.config.get("TRUST_PROXY_HEADERS"):
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app,
+            x_for=0,
+            x_proto=1,
+            x_host=0,
+            x_port=0,
+            x_prefix=0,
+        )
 
     app.register_blueprint(public_bp)
     app.register_blueprint(reservation_bp)

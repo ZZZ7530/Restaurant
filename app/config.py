@@ -20,6 +20,12 @@ def _get_bool(name, default=False):
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _get_debug(environment):
+    if environment == "production":
+        return False
+    return _get_bool("FLASK_DEBUG", default=environment == "development")
+
+
 def _get_secret_key(environment):
     secret_key = os.getenv("SECRET_KEY")
     weak_values = {
@@ -42,11 +48,12 @@ def _get_secret_key(environment):
 class Config:
     FLASK_ENV = os.getenv("FLASK_ENV", "production").strip().lower()
     IS_PRODUCTION = FLASK_ENV == "production"
-    DEBUG = _get_bool("FLASK_DEBUG", default=FLASK_ENV == "development")
+    DEBUG = _get_debug(FLASK_ENV)
     SECRET_KEY = _get_secret_key(FLASK_ENV)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
     SESSION_COOKIE_SECURE = _get_bool("SESSION_COOKIE_SECURE", default=IS_PRODUCTION)
+    TRUST_PROXY_HEADERS = _get_bool("TRUST_PROXY_HEADERS", default=IS_PRODUCTION)
 
     MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
     MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))

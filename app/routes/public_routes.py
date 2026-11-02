@@ -8,6 +8,7 @@
 
 from flask import Blueprint, abort, current_app, jsonify, render_template, request
 
+from app.repositories.db import get_cursor
 from app.services.menu_service import MenuService
 from app.services.table_service import TableService
 from app.services.line_service import LineService
@@ -15,6 +16,23 @@ from app.services.line_customer_binding_service import LineCustomerBindingServic
 
 
 public_bp = Blueprint("public", __name__)
+
+
+@public_bp.get("/healthz")
+def healthz():
+    return jsonify({"status": "ok"}), 200
+
+
+@public_bp.get("/readyz")
+def readyz():
+    try:
+        with get_cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        current_app.logger.warning("Readiness check failed.")
+        return jsonify({"status": "unavailable"}), 503
+
+    return jsonify({"status": "ready"}), 200
 
 
 @public_bp.get("/")
