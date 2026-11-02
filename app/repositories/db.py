@@ -21,6 +21,7 @@ def get_connection():
         database=current_app.config["MYSQL_DATABASE"],
         charset=current_app.config["MYSQL_CHARSET"],
         collation=current_app.config["MYSQL_COLLATION"],
+        connection_timeout=current_app.config.get("MYSQL_CONNECT_TIMEOUT", 10),
         use_unicode=True,
     )
     connection.set_charset_collation(
@@ -32,6 +33,9 @@ def get_connection():
         cursor.execute(
             "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci"
         )
+        time_zone = str(current_app.config.get("MYSQL_TIME_ZONE") or "").strip()
+        if time_zone:
+            cursor.execute("SET time_zone = %s", (time_zone,))
     finally:
         cursor.close()
     return connection

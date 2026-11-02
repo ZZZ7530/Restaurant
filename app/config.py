@@ -26,6 +26,14 @@ def _get_debug(environment):
     return _get_bool("FLASK_DEBUG", default=environment == "development")
 
 
+def _get_positive_int(name, default):
+    try:
+        value = int(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
 def _get_secret_key(environment):
     secret_key = os.getenv("SECRET_KEY")
     weak_values = {
@@ -62,6 +70,8 @@ class Config:
     MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "traditional_restaurant")
     MYSQL_CHARSET = os.getenv("MYSQL_CHARSET", "utf8mb4")
     MYSQL_COLLATION = os.getenv("MYSQL_COLLATION", "utf8mb4_unicode_ci")
+    MYSQL_CONNECT_TIMEOUT = _get_positive_int("MYSQL_CONNECT_TIMEOUT", 10)
+    MYSQL_TIME_ZONE = os.getenv("MYSQL_TIME_ZONE", "").strip()
     MYSQL_URI = (
         f"mysql+mysqlconnector://{MYSQL_USER}:{MYSQL_PASSWORD}@"
         f"{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}"
@@ -79,3 +89,4 @@ class Config:
     OPENAI_API_BASE_URL = os.getenv("OPENAI_API_BASE_URL", "")
     AI_MOCK_MODE = os.getenv("AI_MOCK_MODE", "false").lower() == "true"
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads/menu")
+    RAILWAY_DEMO_BOOTSTRAP = _get_bool("RAILWAY_DEMO_BOOTSTRAP", default=False)

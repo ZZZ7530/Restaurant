@@ -5,7 +5,7 @@ import pytest
 from flask import session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.config import _get_bool, _get_debug, _get_secret_key
+from app.config import _get_bool, _get_debug, _get_positive_int, _get_secret_key
 
 
 def test_production_requires_secret_key(monkeypatch):
@@ -129,6 +129,17 @@ def test_production_session_cookie_uses_secure_flag():
 def test_env_bool_parser():
     assert _get_bool("MISSING_BOOL", default=True) is True
     assert _get_bool("MISSING_BOOL", default=False) is False
+
+
+def test_positive_int_parser_uses_safe_default(monkeypatch):
+    monkeypatch.setenv("MYSQL_CONNECT_TIMEOUT", "7")
+    assert _get_positive_int("MYSQL_CONNECT_TIMEOUT", 10) == 7
+
+    monkeypatch.setenv("MYSQL_CONNECT_TIMEOUT", "0")
+    assert _get_positive_int("MYSQL_CONNECT_TIMEOUT", 10) == 10
+
+    monkeypatch.setenv("MYSQL_CONNECT_TIMEOUT", "invalid")
+    assert _get_positive_int("MYSQL_CONNECT_TIMEOUT", 10) == 10
 
 
 def test_production_debug_is_disabled_even_when_env_requests_it(monkeypatch):
