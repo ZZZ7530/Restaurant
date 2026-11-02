@@ -1,3 +1,12 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant Flask 專案的 app 組裝入口，負責建立 Flask app。
+# 它會載入 app.config.Config，並註冊前台、訂位、訂單、後台、AI 等 Blueprint routes。
+# 在整體資料流中，它位於瀏覽器請求進入 Flask 後、分派到各功能 route 之前。
+# 主要串接 app/config.py，以及 app/routes/ 底下的 public_routes、reservation_routes、order_routes、admin_routes、ai_routes。
+# 使用者打開首頁、菜單、訂位、點餐、後台或 AI 推薦 API 時，都會先經過這個 app 註冊出的路由系統。
+# 口試重點：create_app() 會建立 app、載入設定、註冊 Blueprint。
+# 口試重點：context_processor 讓所有 Jinja2 template 都能使用 restaurant_name。
+
 from flask import Flask, jsonify
 
 from app.config import Config

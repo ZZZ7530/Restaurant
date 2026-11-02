@@ -1,3 +1,12 @@
+{#
+檔案用途註記：
+這個檔案是 Restaurant 前台外帶訂餐頁的 Jinja2 template，負責顯示可外帶菜單、餐點 data-* 資料、購物車表單與訊息區。
+在整體資料流中，它由 order_routes.py 的 takeout_form() 透過 render_template("takeout.html", categories=categories) 回傳給瀏覽器。
+主要串接 base.html、MenuService 整理後的 categories/items、app/static/js/takeout.js、app/static/css/main.css 與 AI 推薦元件。
+使用者進入 /orders/takeout、選擇餐點規格/數量、加入購物車並送出外帶訂單時，會先經過這個頁面。
+前端重點：餐點卡片的 data-id/data-name/data-price 等屬性會被 takeout.js 讀取並組成購物車資料。
+口試重點：takeout.html 負責把後端菜單資料渲染成可操作的點餐畫面，真正送單由 takeout.js 處理。
+#}
 {% extends "base.html" %}
 
 {% block title %}外帶訂餐 | {{ restaurant_name }}{% endblock %}

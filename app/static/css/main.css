@@ -1,3 +1,12 @@
+/*
+檔案用途註記：
+這個檔案是 Restaurant 前台主要 CSS，負責 base.html 與前台頁面的版面、色彩、字體、navbar、首頁 hero、卡片與 RWD 樣式。
+在整體資料流中，它由 base.html 載入，等 Flask 回傳 HTML 後由瀏覽器套用到 index.html 等前台 template。
+主要串接 base.html、index.html、app/static/js/main.js，以及 app/static/images/background 圖片資源。
+使用者打開首頁時，navbar、hero 輪播顯示、首頁卡片排版、按鈕與手機版響應式畫面都會套用這裡的樣式。
+前端重點：CSS selector 對應 HTML class，.is-active 會配合 main.js 決定目前顯示的輪播圖片與圓點。
+口試重點：首頁視覺效果是 HTML 結構、main.css 樣式、main.js 互動三者分工完成。
+*/
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600&display=swap");
 
 * {

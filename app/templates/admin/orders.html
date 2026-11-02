@@ -1,3 +1,11 @@
+<!--
+檔案用途註記：
+這個檔案是 Restaurant 後台外帶訂單列表頁，負責顯示 Route 傳入的 orders 與每筆訂單的 items_summary。
+在整體資料流中，它由 admin_routes.py 的 orders() 呼叫 OrderService 查詢 takeout 訂單後 render_template 回傳。
+主要串接 admin/base_admin.html、order_form.html、order_detail.html、OrderService、OrderRepository，以及 MySQL 的 orders/order_items 資料表。
+管理員進入 /admin/orders、查看、編輯、刪除或新增外帶訂單時，會經過這個頁面。
+口試重點：列表以訂單主檔為主；客人點餐建立的餐點明細在 order_items，後台可在詳情頁查看。
+-->
 {% extends "admin/base_admin.html" %}
 
 {% block title %}外帶訂單{% endblock %}

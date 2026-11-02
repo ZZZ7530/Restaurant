@@ -1,3 +1,11 @@
+<!--
+檔案用途註記：
+這個檔案是 Restaurant 後台頁面的共用 Jinja2 父模板，負責後台 HTML 骨架、側邊選單、上方標題列與登出連結。
+在整體資料流中，它會被 dashboard、訂位管理、訂單管理、菜單管理等 admin template 透過 extends 套用。
+主要串接 admin_routes.py 的後台 routes、app/static/css/admin.css、app/static/js/admin.js，以及 session 登入後可進入的後台頁面。
+使用者登入後台並瀏覽 /admin/dashboard、/admin/orders、/admin/menu-items 等頁面時，會看到這個共用版型。
+口試重點：base_admin.html 和前台 base.html 分開，是為了讓後台有獨立導覽、管理選單、樣式與登出入口。
+-->
 <!doctype html>
 <html lang="zh-Hant">
 <head>

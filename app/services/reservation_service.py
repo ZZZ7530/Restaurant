@@ -1,3 +1,11 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant 訂位功能的 Service 層，負責驗證與整理訂位表單資料，再呼叫 Repository 寫入資料庫。
+# 在整體資料流中，它位於 reservation_routes.py 與 ReservationRepository 之間，承接 request.form 的欄位資料。
+# 主要串接 ReservationRepository、LineService，以及前端送出的 customer_name、customer_phone、reservation_date、reservation_time、party_size、note。
+# 使用者送出線上訂位後，這裡會檢查必填欄位、人數格式，建立訂位資料，並觸發 LINE 通知流程。
+# 前端重點：後端驗證失敗會 raise ValueError，Route 會轉成 JSON error 給 reservation.js 顯示。
+# 口試重點：Service 負責商業邏輯與資料整理，Repository 才負責 SQL 寫入 MySQL。
+
 from flask import current_app
 
 from app.repositories.reservation_repository import ReservationRepository

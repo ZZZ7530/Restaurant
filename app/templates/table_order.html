@@ -1,3 +1,12 @@
+{#
+檔案用途註記：
+這個檔案是 Restaurant 桌邊 QR Code 內用點餐頁的 Jinja2 template，負責顯示指定桌號的點餐畫面、菜單卡片與購物車。
+在整體資料流中，它由 public_routes.py 的 table_order(table_number) 傳入 table 與 categories 後回傳給瀏覽器。
+主要串接 TableService 查出的桌位資料、MenuService 整理後的菜單資料、app/static/js/table_order.js 與 AI 推薦元件。
+使用者掃桌上 QR Code 進入 /table-order/<table_number> 後，會先看到這個頁面並在這裡選餐點。
+前端重點：form 的 data-table-number 會把 table.table_number 交給 table_order.js，送單時成為 JSON 的 table_number。
+口試重點：這個頁面用 table 物件顯示桌號，用 categories 產生餐點卡片，真正建立內用訂單由 table_order.js 呼叫 /orders/dine-in。
+#}
 {% extends "base.html" %}
 
 {% set table_label = table.display_name or table.table_number ~ " 桌" %}

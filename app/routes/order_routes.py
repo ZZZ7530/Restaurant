@@ -1,3 +1,11 @@
+# 檔案用途註記：
+# 這個檔案定義 Restaurant 訂單相關 Flask Blueprint routes，負責顯示外帶頁與接收外帶/內用訂單 API。
+# 在外帶資料流中，GET /orders/takeout 會回傳 takeout.html，POST /orders 會接收 takeout.js 傳來的 JSON。
+# 主要串接 MenuService、OrderService、takeout.html、table_order.html、jsonify 與 MySQL 錯誤處理。
+# 使用者打開外帶訂餐頁或送出外帶訂單時，會經過這個檔案的 takeout_form() 與 create_order()。
+# 前端重點：create_order() 回傳 JSON message/error，takeout.js 依 response.ok 顯示送出結果。
+# 口試重點：Route 不直接寫 SQL，而是把 request.get_json() 取得的訂單資料交給 OrderService。
+
 import mysql.connector
 from flask import Blueprint, current_app, jsonify, render_template, request
 

@@ -1,3 +1,11 @@
+<!--
+檔案用途註記：
+這個檔案是 Restaurant 後台廚房看板，負責顯示尚未完成或取消的外帶與內用訂單及其餐點明細。
+在整體資料流中，它由 admin_routes.py 的 kitchen() 呼叫 OrderService/OrderRepository 查詢後，將 orders 渲染成訂單卡片。
+主要串接 admin_routes.py、OrderService、OrderRepository、MySQL 的 orders/order_items，以及 admin.css 的廚房看板樣式。
+管理員進入 /admin/kitchen、標記單一道菜完成、取消完成或整筆訂單完成時，會操作這個頁面。
+口試重點：這裡使用一般 HTML form POST；最後一道菜完成時，Service 會把 orders.status 同步更新為 completed。
+-->
 {% extends "admin/base_admin.html" %}
 
 {% block title %}出餐管理{% endblock %}

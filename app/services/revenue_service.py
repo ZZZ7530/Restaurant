@@ -1,3 +1,9 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant 營業分析的 Service，負責解析日期篩選、呼叫統計 Repository、補齊每日 0 資料並組成 dashboard。
+# 在整體資料流中，它位於 admin_routes.py 和 RevenueRepository 之間，將 MySQL 統計結果整理成 revenue.html 及 Chart.js 可使用的資料。
+# 主要串接 app/routes/admin_routes.py、app/repositories/revenue_repository.py、app/templates/admin/revenue.html。
+# 管理員進入 /admin/revenue 或變更日期區間時，route 會呼叫 build_dashboard(request.args)。
+# 口試重點：Service 計算平均客單、內外帶占比、圖表 labels/datasets，並補上沒有訂單日期的 0 值。
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP

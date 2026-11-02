@@ -1,3 +1,12 @@
+{#
+檔案用途註記：
+這個檔案是 Restaurant 前台菜單展示頁的 Jinja2 template，負責把後端傳入的 categories 與 items 顯示成菜單卡片。
+在整體資料流中，它由 public_routes.py 的 menu() 透過 render_template("menu.html", categories=categories) 回傳給瀏覽器。
+主要串接 base.html 共用版型、MenuService 整理後的菜單資料、app/static/css/main.css 菜單卡片樣式與 ai_recommendation.js。
+使用者點選導覽列「菜單介紹」或進入 /menu 時，會經過這個頁面看到餐點圖片、名稱、價格與描述。
+前端重點：{% for %} 迴圈把分類內的 items 逐筆渲染，{{ }} 輸出餐點欄位，url_for('static') 產生圖片路徑。
+口試重點：菜單畫面不是寫死資料，而是由 Route 傳入 categories 後由 Jinja2 產生 HTML。
+#}
 {% extends "base.html" %}
 
 {% block title %}菜單展示 | {{ restaurant_name }}{% endblock %}

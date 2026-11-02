@@ -1,3 +1,11 @@
+<!--
+檔案用途註記：
+這個檔案是 Restaurant 後台新增或編輯訂位的共用表單，負責顯示訂位欄位與管理員可選的狀態。
+在整體資料流中，它由 admin_routes.py 的 reservation_new() 或 reservation_edit() 顯示，送出後進入建立或更新 Route。
+主要串接 reservations.html、ReservationService、ReservationRepository，以及 MySQL 的 reservations 資料表。
+管理員填寫姓名、電話、日期、時間、人數、狀態與備註後按下儲存時，會經過這個表單。
+口試重點：is_edit 依 reservation.id 切換 POST action；新增的預設狀態為 pending，編輯時可改狀態。
+-->
 {% extends "admin/base_admin.html" %}
 
 {% set is_edit = reservation and reservation.get("id") %}

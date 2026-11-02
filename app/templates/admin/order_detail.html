@@ -1,3 +1,11 @@
+<!--
+檔案用途註記：
+這個檔案是 Restaurant 後台單筆訂單詳情頁，負責顯示 orders 主檔與 order_items 餐點明細。
+在整體資料流中，它由 admin_routes.py 的 order_detail() 透過 OrderService.get_order() 取得 order 和 items 後 render_template 回傳。
+主要串接 orders.html、order_form.html、OrderService、OrderRepository，以及 MySQL 的 orders/order_items 資料表。
+管理員從訂單列表點選查看時，會在這裡看到外帶或內用訂單的基本資料與餐點明細。
+口試重點：一筆 order 會帶多筆 items，因為 OrderService 以 order_id 查 order_items 後放入 order["items"]。
+-->
 {% extends "admin/base_admin.html" %}
 
 {% block title %}訂單詳情{% endblock %}

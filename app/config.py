@@ -1,3 +1,9 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant 專案的設定中心，負責從環境變數讀取 Flask、MySQL、LINE、OpenAI 與上傳路徑等設定。
+# 在 AI 推薦資料流中，它提供 OPENAI_API_KEY、OPENAI_MODEL、OPENAI_API_BASE_URL 與 AI_MOCK_MODE 給 AiRecommendationService 使用。
+# 主要串接 app/__init__.py 載入設定、app/repositories/db.py 的資料庫連線，以及 app/services/ai_recommendation_service.py。
+# 使用者呼叫 AI 推薦、資料庫功能或桌邊 QR Code URL 相關功能時，程式會依這裡的設定決定實際行為。
+# 口試重點：OpenAI 金鑰和模型不寫死在程式中，而是從環境變數讀取；AI_MOCK_MODE 可切換成不呼叫 OpenAI 的模式。
 import os
 import secrets
 

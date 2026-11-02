@@ -1,3 +1,11 @@
+-- 檔案用途註記：
+-- 這個檔案定義 Restaurant 專案的 MySQL 資料表結構，包含菜單、訂位、訂單、桌位、時價與 LINE 綁定等表。
+-- 在外帶資料流中，OrderRepository 會依這裡的 schema 寫入 orders 與 order_items。
+-- 主要串接 app/repositories/*.py 的 SQL 欄位設計，以及 app/services/* 整理出的資料結構。
+-- 使用者送出外帶訂單後，訂單主檔會對應 orders，餐點明細會對應 order_items。
+-- 後端理解重點：orders.id 是訂單主鍵，order_items.order_id 是外鍵，用來表示一筆訂單有多個餐點。
+-- 口試重點：前端不直接碰 schema，但要能說明外帶訂單為什麼拆成訂單主檔與訂單明細兩張表。
+
 CREATE DATABASE IF NOT EXISTS traditional_restaurant
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;

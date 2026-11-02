@@ -1,3 +1,11 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant 訂位資料的 Repository 層，負責用 SQL 讀寫 MySQL 的 reservations 資料表。
+# 在整體資料流中，它位於 ReservationService 與 MySQL 之間，透過 get_cursor() 執行 INSERT/SELECT/UPDATE/DELETE。
+# 主要串接 app/repositories/db.py，以及 app/services/reservation_service.py。
+# 使用者送出線上訂位時，Service 會呼叫 create()，把姓名、電話、日期、時間、人數與備註寫入 reservations。
+# 後端理解重點：create() 使用 commit=True 寫入資料庫，並回傳 lastrowid 作為新訂位 id。
+# 口試重點：前端欄位最後會對應到 reservations 表的 customer_name、customer_phone、reservation_date、reservation_time、party_size、note。
+
 from app.repositories.db import get_cursor
 
 

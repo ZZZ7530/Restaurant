@@ -1,3 +1,11 @@
+{#
+檔案用途註記：
+這個檔案是 Restaurant 共用的 AI 推薦助手元件，負責顯示浮動按鈕、輸入表單、訊息區與推薦結果容器。
+在整體資料流中，它被 menu.html、takeout.html、table_order.html include，提供前端輸入資料給 ai_recommendation.js。
+主要串接各頁設定的 ai_mode、app/static/js/ai_recommendation.js、app/static/css/main.css，以及 /api/ai/recommendations 後端 API。
+使用者點擊「AI 推薦」、填寫人數、預算、喜好、飲食需求並送出時，會先操作這個元件。
+口試重點：這裡只負責畫面與表單欄位，真正呼叫 AI API 與更新結果由 ai_recommendation.js 處理。
+#}
 <div class="ai-assistant" data-ai-assistant data-ai-mode="{{ ai_mode }}">
     <button class="ai-assistant__fab" type="button" data-ai-open>
         ✨ AI 推薦

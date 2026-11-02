@@ -1,3 +1,11 @@
+# 檔案用途註記：
+# 這個檔案是 Restaurant 訂單資料的 Repository 層，負責用 SQL 讀寫 MySQL 的 orders 與 order_items。
+# 在外帶資料流中，它位於 OrderService 與 MySQL 之間，create_order() 會先新增一筆 orders，再新增多筆 order_items。
+# 主要串接 app/repositories/db.py 的 get_cursor()，以及 app/services/order_service.py。
+# 使用者送出外帶訂單時，這裡會把訂單主檔寫入 orders，並用同一個 order_id 把每個餐點明細寫入 order_items。
+# 後端理解重點：orders 保存顧客、取餐時間、總金額；order_items 保存餐點、規格、數量、單價與小計。
+# 口試重點：一筆訂單對多個餐點是靠 order_items.order_id 對應 orders.id。
+
 from app.repositories.db import get_cursor
 
 
