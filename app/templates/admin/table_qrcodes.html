@@ -1,12 +1,3 @@
-{#
-檔案用途註記：
-這個檔案是 Restaurant 後台桌號 QR Code 管理頁，負責顯示啟用桌位、點餐網址與下載 QR Code 按鈕。
-在桌邊點餐流程中，它由 admin_routes.py 的 table_qrcodes() 傳入 table_groups，每個 table 內含 order_url。
-主要串接 admin/base_admin.html、TableService 分組後的桌位資料、QRCode.js CDN，以及 app/static/js/admin_table_qrcodes.js。
-使用者登入後台開啟 /admin/table-qrcodes 時，會在這裡看到每桌 QR Code 和 /table-order/<table_number> 網址。
-前端重點：data-url 保存要轉成 QR Code 的 order_url，admin_table_qrcodes.js 會讀取這個值產生 QR 圖。
-口試重點：QR Code 內容是點餐網址，不是訂單資料；客人掃描後瀏覽器打開該桌的動態網址。
-#}
 {% extends "admin/base_admin.html" %}
 
 {% block title %}桌號 QR Code{% endblock %}

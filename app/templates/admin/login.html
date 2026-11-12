@@ -1,11 +1,3 @@
-<!--
-檔案用途註記：
-這個檔案是 Restaurant 後台登入頁，負責顯示管理員帳號密碼表單與登入錯誤訊息。
-在整體資料流中，它由 admin_routes.py 的 login() 顯示，表單會 POST 到 admin.login_post 進行驗證。
-主要串接 app/routes/admin_routes.py、AuthService、AdminRepository、admin.css，以及 public.index 的回前台連結。
-使用者進入 /admin/login、輸入 username/password 並按下登入時，會從這個 template 把表單資料送到 Flask。
-口試重點：這裡使用一般 HTML form POST，不是 JavaScript fetch；登入狀態由後端驗證後寫入 session。
--->
 <!doctype html>
 <html lang="zh-Hant">
 <head>

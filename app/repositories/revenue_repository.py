@@ -1,9 +1,3 @@
-# 檔案用途註記：
-# 這個檔案是 Restaurant 營業分析的 Repository，負責以 SQL 從 MySQL 的 orders/order_items 查詢完成訂單統計資料。
-# 在整體資料流中，它位於 RevenueService 與 MySQL 之間，提供區間摘要、每日營收與熱銷餐點資料。
-# 主要串接 app/repositories/db.py、app/services/revenue_service.py，以及 database/schema.sql 的 orders/order_items 資料表。
-# 管理員開啟營業分析時，Service 會呼叫這裡的 SUM、COUNT、GROUP BY 查詢取得完成訂單的統計。
-# 口試重點：所有營收 SQL 都以 status='completed' 篩選，統計日期使用 completed_at，若為空才回退 created_at。
 from app.repositories.db import get_cursor
 
 

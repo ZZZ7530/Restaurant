@@ -1,11 +1,3 @@
-# 檔案用途註記：
-# 這個檔案定義 Restaurant 線上訂位的 Flask Blueprint routes，負責顯示訂位頁與接收訂位表單 POST。
-# 在整體資料流中，它位於前端 reservation.html/reservation.js 與 ReservationService 之間。
-# 主要串接 reservation.html、ReservationService、Flask request.form、jsonify，以及 MySQL 錯誤處理。
-# 使用者打開 /reservations 會取得訂位頁，按下送出後 reservation.js 會 POST 到同一個 /reservations。
-# 前端重點：create_reservation() 回傳 JSON message/error，reservation.js 依 response.ok 顯示成功或失敗。
-# 口試重點：Route 不直接寫 SQL，而是把 request.form 交給 Service 驗證與建立訂位。
-
 import mysql.connector
 from flask import Blueprint, current_app, jsonify, render_template, request
 

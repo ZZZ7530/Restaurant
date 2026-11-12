@@ -1,11 +1,3 @@
-# 檔案用途註記：
-# 這個檔案是 Restaurant 訂單功能的 Service 層，負責驗證外帶/內用訂單 payload、整理餐點明細、計算金額並呼叫 Repository 寫入。
-# 在外帶資料流中，它位於 order_routes.py 與 OrderRepository 之間，create_order() 會進入 _create_customer_order(order_type="takeout")。
-# 主要串接 OrderRepository、MenuService、LineService、TableService，以及 takeout.js 傳來的 items/customer/pickup/note 欄位。
-# 使用者送出外帶訂單後，這裡會檢查必填資料、餐點 id、規格與數量，建立 orders/order_items 所需資料。
-# 前端重點：後端會重新依 menu_item_id 取得可點餐項目並計算 unit_price/line_total/total_amount，再回傳 JSON order。
-# 口試重點：Service 負責商業邏輯與資料正規化，Repository 才負責真正 SQL 寫入。
-
 from datetime import datetime
 from decimal import Decimal
 

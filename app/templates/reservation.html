@@ -1,12 +1,3 @@
-{#
-檔案用途註記：
-這個檔案是 Restaurant 前台線上訂位頁的 Jinja2 template，負責顯示訂位表單與送出結果訊息區。
-在整體資料流中，它由 reservation_routes.py 的 reservation_form() 透過 render_template("reservation.html") 回傳給瀏覽器。
-主要串接 base.html 共用版型、app/static/js/reservation.js、app/static/css/main.css，以及 reservation.create_reservation route。
-使用者點選「線上訂位」並填寫姓名、電話、日期、時間、人數、備註時，會先經過這個頁面。
-前端重點：表單欄位的 name 會成為 FormData 的欄位名稱，後端用 request.form 依相同名稱取值。
-口試重點：reservation.html 提供表單結構，reservation.js 攔截送出並用 POST 傳給 Flask。
-#}
 {% extends "base.html" %}
 
 {% block title %}線上訂位 | {{ restaurant_name }}{% endblock %}

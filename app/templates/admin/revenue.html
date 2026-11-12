@@ -1,11 +1,3 @@
-<!--
-檔案用途註記：
-這個檔案是 Restaurant 後台營業分析頁，負責顯示完成訂單的統計卡片、熱銷餐點、每日明細與 Chart.js 圖表。
-在整體資料流中，它由 admin_routes.py 的 revenue() 傳入 RevenueService 建立的 dashboard 資料後，以 Jinja2 與內嵌 JavaScript 顯示。
-主要串接 RevenueService、RevenueRepository、MySQL 的 orders/order_items、Chart.js CDN 與 admin/base_admin.html。
-管理員進入 /admin/revenue、選擇預設或自訂日期區間時，會以 GET 重新載入這個頁面取得新統計。
-口試重點：chart_data|tojson 將後端已計算的資料安全傳入 JavaScript；Chart.js 只負責畫折線圖與甜甜圈圖。
--->
 {% extends "admin/base_admin.html" %}
 
 {% block title %}營業分析{% endblock %}

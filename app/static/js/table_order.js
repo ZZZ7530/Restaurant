@@ -1,11 +1,3 @@
-// 檔案用途註記：
-// 這個檔案是 Restaurant 桌邊內用點餐的 JavaScript，負責購物車、餐點備註、數量修改、刪除餐點與送出內用訂單。
-// 在整體資料流中，它由 table_order.html 載入，讀取餐點 data-* 與 form 的 data-table-number，組成 JSON 後 POST 到 /orders/dine-in。
-// 主要串接 table_order.html 的 .takeout-card、#tableOrderForm、#cartItems、#cartTotal、#tableOrderMessage，以及 order_routes.py。
-// 使用者掃 QR Code 進入桌邊點餐頁後，按「加入訂單」或「送出內用訂單」時會執行這裡的程式。
-// 前端重點：payload.table_number 來自 tableOrderForm.dataset.tableNumber，這是桌號一路跟著訂單送到後端的關鍵。
-// 口試重點：內用送出是 fetch("/orders/dine-in") 的 JSON POST，成功或失敗依後端 JSON 回應更新頁面訊息。
-
 const cart = new Map();
 const cartItems = document.querySelector("#cartItems");
 const cartTotal = document.querySelector("#cartTotal");

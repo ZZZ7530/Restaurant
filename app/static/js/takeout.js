@@ -1,11 +1,3 @@
-// 檔案用途註記：
-// 這個檔案是 Restaurant 前台外帶訂餐的 JavaScript，負責購物車、數量修改、刪除餐點與送出訂單。
-// 在整體資料流中，它由 takeout.html 載入，在瀏覽器端讀取餐點 data-* 屬性，組成 JSON 後 POST 到 /orders。
-// 主要串接 takeout.html 的 .takeout-card、#takeoutForm、#cartItems、#cartTotal、#takeoutMessage，以及 order_routes.py。
-// 使用者按「加入訂單」、修改購物車數量、刪除餐點或送出外帶訂單時，會執行這裡的程式。
-// 前端重點：Map 保存購物車，FormData 讀取顧客欄位，JSON.stringify(payload) 把訂單資料送給 Flask。
-// 口試重點：外帶送出是 fetch("/orders") 的 JSON POST，成功或失敗依後端 JSON 回應更新訊息區。
-
 const cart = new Map();
 const cartItems = document.querySelector("#cartItems");
 const cartTotal = document.querySelector("#cartTotal");

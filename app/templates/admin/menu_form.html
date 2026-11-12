@@ -1,11 +1,3 @@
-<!--
-檔案用途註記：
-這個檔案是 Restaurant 後台新增或編輯菜色的共用表單，負責依 item 是否有 id 決定新增或更新模式。
-在整體資料流中，它由 admin_routes.py 的 menu_form() 顯示，送出後分別進入 menu_create() 或 menu_update()。
-主要串接 menu_items.html、MenuService、MenuRepository，以及 MySQL 的 menu_items 資料表。
-管理員填寫菜名、價格、描述、圖片路徑、上架與精選狀態後按下儲存時，會經過這個表單。
-口試重點：is_edit 會切換 POST action；目前表單沒有 category_id 欄位，Service 會為新增或更新資料補預設分類。
--->
 {% extends "admin/base_admin.html" %}
 
 {% set is_edit = item and item.get("id") %}

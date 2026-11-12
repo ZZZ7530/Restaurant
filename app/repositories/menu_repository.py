@@ -1,11 +1,3 @@
-# 檔案用途註記：
-# 這個檔案是 Restaurant 菜單資料的 Repository 層，負責用 SQL 讀寫 MySQL 的 menu_categories 與 menu_items。
-# 在整體資料流中，它位於 MenuService 與 MySQL 之間，提供公開菜單、精選菜色與後台菜單管理需要的資料查詢。
-# 主要串接 app/repositories/db.py 的 get_cursor()，以及 app/services/menu_service.py。
-# 使用者打開 /menu 時，會間接呼叫 list_public_categories() 與 list_public_items() 取得可顯示的分類和餐點。
-# 前端重點：Repository 回傳的 id、category_id、name、description、price、image_url 會被 Service 整理後交給 menu.html。
-# 口試重點：SQL 查詢只負責從資料庫拿原始菜單資料，畫面格式與價格顯示邏輯交給 Service/template 處理。
-
 from app.repositories.db import get_cursor
 
 

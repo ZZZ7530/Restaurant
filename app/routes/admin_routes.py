@@ -1,11 +1,3 @@
-# 檔案用途註記：
-# 這個檔案定義 Restaurant 後台管理用 Flask routes，包含登入、訂位、訂單、菜單、時價、桌號 QR Code、廚房與營業分析。
-# 在桌邊點餐流程中，/admin/table-qrcodes 會取得啟用桌位，組出每桌的 /table-order/<table_number> 點餐網址。
-# 主要串接多個 Service、admin/ 底下 template、session 登入狀態，以及 TableService 提供的桌位資料。
-# 使用者登入後台並打開「桌位 QR Code」時，會經過 table_qrcodes() 產生 table.order_url 給 QR Code 頁面。
-# 後端理解重點：admin_required 會保護後台頁面；QR Code 本身存的是 table.order_url，不是桌位資料物件。
-# 口試重點：桌邊 QR Code 的內容由後台 route 依 TABLE_ORDER_BASE_URL 和 table_number 組成。
-
 from functools import wraps
 
 import mysql.connector

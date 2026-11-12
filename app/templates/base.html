@@ -1,12 +1,3 @@
-{#
-檔案用途註記：
-這個檔案是 Restaurant 前台頁面的共用 Jinja2 父模板，負責 HTML 骨架、navbar、footer、CSS 與 JS 載入。
-在整體資料流中，它位於 Flask route 呼叫 render_template() 之後，讓各前台頁面把內容填入共用版型。
-主要串接 app/__init__.py 注入的 restaurant_name、前台各 template、app/static/css/main.css、app/static/js/main.js。
-使用者打開首頁、菜單、交通資訊、訂位、外帶或桌邊點餐頁時，這個版型都會被套用。
-前端重點：{% block title/content/scripts %} 是子頁面填入標題、內容與額外 JS 的插槽。
-口試重點：base.html 透過 Jinja2 template inheritance 讓前台頁面共用導覽列與頁尾。
-#}
 <!doctype html>
 <html lang="zh-Hant">
 <head>

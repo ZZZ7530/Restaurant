@@ -1,9 +1,3 @@
-# 檔案用途註記：
-# 這個檔案是 Restaurant AI 推薦功能的核心 Service，負責驗證前端需求、取得真實菜單、呼叫 OpenAI 或 mock 推薦邏輯。
-# 在整體資料流中，它位於 ai_routes.py 之後，會透過 MenuService 取得可推薦菜單，再產生並驗證推薦結果。
-# 主要串接 app/routes/ai_routes.py、app/services/menu_service.py、app/config.py、openai 套件與前端 ai_recommendation.js。
-# 使用者送出 AI 推薦需求後，後端會在這裡套用 rate limit、Prompt、JSON schema、預算與真實菜單檢查。
-# 口試重點：AI 不是自己知道餐廳菜單，而是由這個 Service 把真實菜單資料提供給 AI，並重新驗證 AI 回傳品項。
 import json
 import time
 from collections import defaultdict, deque

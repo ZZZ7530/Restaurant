@@ -1,11 +1,3 @@
-# 檔案用途註記：
-# 這個檔案定義 Restaurant 前台公開頁面的 Flask Blueprint routes。
-# 在整體資料流中，它位於 app/__init__.py 註冊 Blueprint 之後，負責把公開網址導向 template 或服務層。
-# 主要串接 MenuService、TableService、LineService、LineCustomerBindingService，以及 index/menu/contact/newyear/table_order 等 template。
-# 使用者打開首頁、菜單、交通資訊、年菜頁、桌邊點餐網址，或 LINE webhook 進來時會經過這裡。
-# 前端重點：render_template() 決定要顯示哪個 Jinja2 HTML，並把後端資料傳進 template。
-# 口試重點：public_bp 負責公開頁 route，菜單與桌邊點餐會先透過 Service 取得資料再渲染頁面。
-
 from flask import Blueprint, abort, current_app, jsonify, render_template, request
 
 from app.repositories.db import get_cursor

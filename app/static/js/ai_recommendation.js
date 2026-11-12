@@ -1,9 +1,3 @@
-// 檔案用途註記：
-// 這個檔案是 Restaurant AI 推薦助手的前端控制程式，負責開關面板、讀取表單、呼叫 AI API、渲染推薦結果。
-// 在整體資料流中，它接收 ai_recommendation_assistant.html 的表單輸入，POST JSON 到 /api/ai/recommendations。
-// 主要串接 menu.html、takeout.html、table_order.html、AI 元件 template、main.css，以及 Flask 的 ai_routes.py。
-// 使用者送出 AI 推薦表單、查看推薦餐點、加入外帶/內用購物車時，會經過這個檔案。
-// 口試重點：fetch() 把前端需求送到後端，後端回傳 JSON 後，這支 JS 用 DOM 更新畫面；推薦不會自動送出訂單。
 (function () {
   const assistant = document.querySelector("[data-ai-assistant]");
   if (!assistant) return;

@@ -1,11 +1,3 @@
-﻿# 檔案用途註記：
-# 這個檔案是 Restaurant 菜單資料的 Service 層，負責把資料庫菜單、固定價格 mapping 與每日時價整理成前端可使用的格式。
-# 在整體資料流中，它位於 Flask route 與 Repository 之間，public_routes.py 的 /menu 會呼叫 list_synced_public_menu()。
-# 主要串接 MenuRepository、DailyPriceService、app/config/menu_price_mapping.json，以及 menu.html/takeout/table_order 等前端 template。
-# 使用者打開菜單頁、首頁精選菜色、外帶或桌邊點餐頁時，可能會透過這個檔案取得菜單資料。
-# 前端重點：它會補出 display_price_label、price_label、price_options、is_market_price、image_filename 等欄位給 template/JS 使用。
-# 口試重點：Service 不直接顯示畫面，而是把 Repository 查出的 MySQL 資料整理成適合前端渲染的資料結構。
-
 import json
 import re
 from pathlib import Path

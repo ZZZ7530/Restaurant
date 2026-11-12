@@ -1,11 +1,3 @@
-<!--
-檔案用途註記：
-這個檔案是 Restaurant 後台新增或編輯外帶訂單主檔的共用表單，負責客戶、取餐時間、總金額、狀態與備註欄位。
-在整體資料流中，它由 admin_routes.py 的 order_new() 或 order_edit() 顯示，送出後進入 order_create() 或 order_update()。
-主要串接 orders.html、OrderService、OrderRepository，以及 MySQL 的 orders 資料表。
-管理員填寫或修改訂單主檔資料並按下儲存時，會經過這個表單。
-口試重點：is_edit 切換 POST action；目前表單不編輯 order_items 餐點明細，新增訂單只寫入 orders 主檔。
--->
 {% extends "admin/base_admin.html" %}
 
 {% set is_edit = order and order.get("id") %}
