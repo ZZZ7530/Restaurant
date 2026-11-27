@@ -1,4 +1,5 @@
 from flask import Blueprint, abort, current_app, jsonify, render_template, request
+from mysql.connector import errors as mysql_errors
 
 from app.repositories.db import get_cursor
 from app.extensions import csrf
@@ -11,6 +12,18 @@ from app.services.line_customer_binding_service import LineCustomerBindingServic
 
 public_bp = Blueprint("public", __name__)
 
+_READINESS_MYSQL_ERROR_TYPES = (
+    mysql_errors.Error,
+    mysql_errors.InterfaceError,
+    mysql_errors.DatabaseError,
+    mysql_errors.DataError,
+    mysql_errors.OperationalError,
+    mysql_errors.IntegrityError,
+    mysql_errors.InternalError,
+    mysql_errors.ProgrammingError,
+    mysql_errors.NotSupportedError,
+)
+
 
 @public_bp.get("/healthz")
 def healthz():
@@ -22,8 +35,25 @@ def readyz():
     try:
         with get_cursor() as cursor:
             cursor.execute("SELECT 1")
-    except Exception:
-        current_app.logger.warning("Readiness check failed.")
+            row = cursor.fetchone()
+    except Exception as error:
+        error_type = type(error)
+        if error_type in _READINESS_MYSQL_ERROR_TYPES:
+            errno = error.errno
+            if type(errno) is int and errno >= 0:
+                current_app.logger.warning(
+                    "Readiness check failed. type=%s errno=%d",
+                    error_type.__name__,
+                    errno,
+                )
+            else:
+                current_app.logger.warning("Readiness check failed. type=%s", error_type.__name__)
+        else:
+            current_app.logger.warning("Readiness check failed. type=Exception")
+        return jsonify({"status": "unavailable"}), 503
+
+    if row != {"1": 1}:
+        current_app.logger.warning("Readiness check failed. type=UnexpectedResult")
         return jsonify({"status": "unavailable"}), 503
 
     return jsonify({"status": "ready"}), 200

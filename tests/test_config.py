@@ -1,8 +1,10 @@
 import ast
 from pathlib import Path
+from unittest.mock import Mock, call
 
 import pytest
 from flask import session
+from mysql.connector import errors as mysql_errors
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import _get_bool, _get_debug, _get_positive_int, _get_secret_key
@@ -174,72 +176,95 @@ def test_production_proxy_fix_only_trusts_forwarded_protocol():
     assert app.wsgi_app.x_prefix == 0
 
 
-def test_healthz_is_liveness_only():
+@pytest.fixture
+def health_client():
+    from app import create_app
+
     class HealthConfig:
         TESTING = True
         SECRET_KEY = "test"
         DEBUG = False
-        RESTAURANT_NAME = "測試餐廳"
+        RESTAURANT_NAME = "Test Restaurant"
 
-    from app import create_app
+    return create_app(HealthConfig).test_client()
 
-    response = create_app(HealthConfig).test_client().get("/healthz")
 
+@pytest.fixture
+def readiness_db(monkeypatch):
+    from app.repositories import db
+
+    get_connection = Mock()
+    cursor = get_connection.return_value.cursor.return_value
+    cursor.fetchone.return_value = {"1": 1}
+    monkeypatch.setattr(db, "get_connection", get_connection)
+    return get_connection, cursor
+
+
+def test_healthz_is_liveness_only(health_client, readiness_db):
+    get_connection, _ = readiness_db
+
+    response = health_client.get("/healthz")
+
+    get_connection.assert_not_called()
     assert response.status_code == 200
     assert response.get_json() == {"status": "ok"}
 
 
-def test_readyz_returns_generic_503_when_database_is_unavailable(monkeypatch):
-    class HealthConfig:
-        TESTING = True
-        SECRET_KEY = "test"
-        DEBUG = False
-        RESTAURANT_NAME = "測試餐廳"
+def test_readyz_checks_database_connection(health_client, readiness_db):
+    get_connection, cursor = readiness_db
 
-    from app.routes import public_routes
-    from app import create_app
-
-    def unavailable_cursor():
-        raise RuntimeError("database unavailable")
-        yield
-
-    monkeypatch.setattr(public_routes, "get_cursor", unavailable_cursor)
-
-    response = create_app(HealthConfig).test_client().get("/readyz")
-
-    assert response.status_code == 503
-    assert response.get_json() == {"status": "unavailable"}
-
-
-def test_readyz_checks_database_connection(monkeypatch):
-    class HealthConfig:
-        TESTING = True
-        SECRET_KEY = "test"
-        DEBUG = False
-        RESTAURANT_NAME = "測試餐廳"
-
-    from contextlib import contextmanager
-
-    from app.routes import public_routes
-    from app import create_app
-
-    executed_sql = []
-
-    class Cursor:
-        def execute(self, sql):
-            executed_sql.append(sql)
-
-    @contextmanager
-    def available_cursor():
-        yield Cursor()
-
-    monkeypatch.setattr(public_routes, "get_cursor", available_cursor)
-
-    response = create_app(HealthConfig).test_client().get("/readyz")
+    response = health_client.get("/readyz")
 
     assert response.status_code == 200
     assert response.get_json() == {"status": "ready"}
-    assert executed_sql == ["SELECT 1"]
+    get_connection.assert_called_once_with()
+    get_connection.return_value.cursor.assert_called_once_with(dictionary=True)
+    assert cursor.method_calls == [call.execute("SELECT 1"), call.fetchone(), call.close()]
+    get_connection.return_value.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("operation", "error_class", "errno", "expected_error"),
+    [
+        ("connect", mysql_errors.InterfaceError, 2003, "type=InterfaceError errno=2003"),
+        ("execute", mysql_errors.ProgrammingError, 1064, "type=ProgrammingError errno=1064"),
+        ("fetchone", RuntimeError, None, "type=Exception"),
+        ("close", mysql_errors.InternalError, -1, "type=InternalError"),
+        ("connect", mysql_errors.InterfaceError, "fake-secret-value", "type=InterfaceError"),
+    ],
+    ids=["connect", "execute", "fetch", "close", "non-integer-error-code"],
+)
+def test_readyz_database_errors_use_safe_logs(
+    health_client, readiness_db, caplog, operation, error_class, errno, expected_error
+):
+    get_connection, cursor = readiness_db
+    error = error_class("mysql://demo-user:fake-secret-value@example.invalid/database")
+    error.errno = errno
+    failed_call = get_connection if operation == "connect" else getattr(cursor, operation)
+    failed_call.side_effect = error
+
+    response = health_client.get("/readyz")
+
+    assert response.status_code == 503
+    assert response.get_json() == {"status": "unavailable"}
+    failed_call.assert_called_once()
+    assert caplog.messages == [f"Readiness check failed. {expected_error}"]
+    assert caplog.records[0].exc_info is None
+    assert caplog.records[0].stack_info is None
+
+
+@pytest.mark.parametrize("row", [None, {"1": 0}, {"unexpected": "fake-secret-value"}])
+def test_readyz_rejects_unexpected_rows(health_client, readiness_db, caplog, row):
+    get_connection, cursor = readiness_db
+    cursor.fetchone.return_value = row
+
+    response = health_client.get("/readyz")
+
+    assert response.status_code == 503
+    assert response.get_json() == {"status": "unavailable"}
+    cursor.close.assert_called_once_with()
+    get_connection.return_value.close.assert_called_once_with()
+    assert caplog.messages == ["Readiness check failed. type=UnexpectedResult"]
 
 
 def test_run_module_keeps_development_server_behind_main_guard():
