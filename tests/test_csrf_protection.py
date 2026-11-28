@@ -4,10 +4,13 @@ import hmac
 import re
 from pathlib import Path
 
+import pytest
+
 from app import create_app
 from app.config import Config
 from app.services.ai_recommendation_service import AiRecommendationService
 from app.services.auth_service import AuthService
+from app.services.dashboard_service import DashboardService
 from app.services.line_service import LineService
 from app.services.order_service import OrderService
 from app.services.reservation_service import ReservationService
@@ -24,6 +27,13 @@ class CsrfTestConfig:
     IS_PRODUCTION = False
     WTF_CSRF_ENABLED = True
     LINE_CHANNEL_SECRET = "csrf-test-channel-secret"
+
+
+@pytest.fixture(autouse=True)
+def stub_dashboard_counts(monkeypatch):
+    monkeypatch.setattr(DashboardService, "get_counts", lambda: {
+        "reservations": 0, "takeout_orders": 0, "menu_items": 0,
+    })
 
 
 def _form_token(response):

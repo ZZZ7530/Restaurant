@@ -4,6 +4,7 @@ import mysql.connector
 from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
 
 from app.services.auth_service import AuthService
+from app.services.dashboard_service import DashboardService
 from app.services.daily_price_service import DailyPriceService
 from app.services.menu_service import MenuService
 from app.services.order_service import OrderService
@@ -56,7 +57,7 @@ def logout():
 @admin_bp.get("/dashboard")
 @admin_required
 def dashboard():
-    return render_template("admin/dashboard.html")
+    return render_template("admin/dashboard.html", counts=DashboardService.get_counts())
 
 
 def _render_admin_error(template_name, error, status=500, **context):

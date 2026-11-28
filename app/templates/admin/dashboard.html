@@ -7,18 +7,18 @@
 <section class="admin-summary-grid">
     <article>
         <span>今日訂位</span>
-        <strong>0</strong>
-        <p>等待串接訂位資料</p>
+        <strong>{{ counts.reservations if counts.reservations is not none else "暫時無法取得資料" }}</strong>
+        <p>今日有效訂位筆數。</p>
     </article>
     <article>
-        <span>外帶訂單</span>
-        <strong>0</strong>
-        <p>等待串接訂單資料</p>
+        <span>今日外帶訂單</span>
+        <strong>{{ counts.takeout_orders if counts.takeout_orders is not none else "暫時無法取得資料" }}</strong>
+        <p>今日取餐訂單筆數，不含取消。</p>
     </article>
     <article>
         <span>菜單品項</span>
-        <strong>0</strong>
-        <p>等待串接菜單資料</p>
+        <strong>{{ counts.menu_items if counts.menu_items is not none else "暫時無法取得資料" }}</strong>
+        <p>全部菜單品項，包含上架及下架。</p>
     </article>
 </section>
 

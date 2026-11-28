@@ -1,5 +1,8 @@
+import pytest
+
 from app import create_app
 from app.repositories.admin_repository import AdminRepository
+from app.services.dashboard_service import DashboardService
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
@@ -14,6 +17,13 @@ class TestConfig:
     MYSQL_USER = "root"
     MYSQL_PASSWORD = ""
     MYSQL_DATABASE = "traditional_restaurant_test"
+
+
+@pytest.fixture(autouse=True)
+def stub_dashboard_counts(monkeypatch):
+    monkeypatch.setattr(DashboardService, "get_counts", lambda: {
+        "reservations": 0, "takeout_orders": 0, "menu_items": 0,
+    })
 
 
 def test_admin_dashboard_loads():
