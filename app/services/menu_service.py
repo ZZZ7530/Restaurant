@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -14,6 +15,11 @@ class MenuService:
     MARKET_PRICE_LABEL = "時價"
     ASK_STORE_LABEL = "請洽店家"
     SPEC_PRICE_PATTERN = re.compile(r"^\s*([^\d/]+?)\s*(\d+)\s*(?:元)?\s*$")
+    AMOUNT_PATTERN = r"(\d{1,3}(?:,\d{3})+|\d+)"
+    WEIGHT_PRICE_PATTERN = re.compile(rf"\d+\s*兩\s*/\s*{AMOUNT_PATTERN}\s*元")
+    SINGLE_PRICE_PATTERN = re.compile(
+        rf"(?:NT\$\s*|[小中大]\s*)?{AMOUNT_PATTERN}\s*(?:元\s*)?(?:起|/\s*[顆隻份兩盤碗斤])?"
+    )
     PRICE_MATCH_PREFIXES = (
         "菜單",
         "川燙",
@@ -80,26 +86,34 @@ class MenuService:
         price_mapping = price_mapping if price_mapping is not None else cls.load_price_mapping()
         daily_price_mapping = daily_price_mapping or {}
         price_label = cls.get_price_label(item["name"], price_mapping, daily_price_mapping)
-        mapped_price_value = cls.parse_price_value(price_label)
         price_options = cls.parse_price_options(price_label)
-        has_mapped_price = price_label != cls.MARKET_PRICE_LABEL
+        mapped_price_value = (
+            price_options[0]["price"] if price_options else cls.parse_price_value(price_label)
+        )
 
         numeric_price = item.get("price") or 0
-        if has_mapped_price:
-            price_value = mapped_price_value if mapped_price_value is not None else numeric_price
+        if mapped_price_value is not None:
+            price_value = mapped_price_value
             display_price_label = price_label
-            takeout_price_label = cls.ASK_STORE_LABEL if mapped_price_value is None else price_label
-            is_market_price = mapped_price_value is None
-        else:
+            takeout_price_label = price_label
+            is_market_price = False
+        elif price_label is None and numeric_price > 0:
             price_value = numeric_price
-            if numeric_price and numeric_price > 0:
-                display_price_label = f"NT$ {numeric_price:.0f}"
-                takeout_price_label = display_price_label
-                is_market_price = False
-            else:
-                display_price_label = cls.MARKET_PRICE_LABEL
-                takeout_price_label = cls.ASK_STORE_LABEL
-                is_market_price = True
+            display_price_label = f"NT$ {numeric_price:.0f}"
+            takeout_price_label = display_price_label
+            is_market_price = False
+        else:
+            price_value = 0
+            display_price_label = cls.MARKET_PRICE_LABEL
+            takeout_price_label = cls.ASK_STORE_LABEL
+            is_market_price = True
+            if price_label == cls.ASK_STORE_LABEL:
+                display_price_label = cls.ASK_STORE_LABEL
+            elif price_label not in (None, cls.MARKET_PRICE_LABEL):
+                display_price_label = cls.ASK_STORE_LABEL
+                logging.getLogger(__name__).warning(
+                    "Menu price could not be parsed; confirmation required."
+                )
 
         image_url = item.get("image_url") or ""
         image_filename = None
@@ -152,18 +166,16 @@ class MenuService:
             if normalized_name in mapping:
                 return mapping[normalized_name]
 
-        return cls.MARKET_PRICE_LABEL
+        return None
 
     @classmethod
     def parse_price_value(cls, price_label):
         if not price_label or price_label in {cls.MARKET_PRICE_LABEL, cls.ASK_STORE_LABEL}:
             return None
 
-        match = re.search(r"\d+", str(price_label).replace(",", ""))
-        if not match:
-            return None
-
-        return int(match.group())
+        text = str(price_label).strip()
+        match = cls.WEIGHT_PRICE_PATTERN.fullmatch(text) or cls.SINGLE_PRICE_PATTERN.fullmatch(text)
+        return int(match.group(1).replace(",", "")) if match else None
 
     @classmethod
     def parse_price_options(cls, price_label):
