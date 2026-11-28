@@ -28,6 +28,13 @@ def _get_positive_int(name, default):
     return value if value > 0 else default
 
 
+def _get_ai_int(name, default):
+    try:
+        return int(os.getenv(name, str(default)))
+    except ValueError:
+        return None
+
+
 def _get_secret_key(environment):
     secret_key = os.getenv("SECRET_KEY")
     weak_values = {
@@ -86,5 +93,11 @@ class Config:
     OPENAI_MODEL = os.getenv("OPENAI_MODEL", "")
     OPENAI_API_BASE_URL = os.getenv("OPENAI_API_BASE_URL", "")
     AI_MOCK_MODE = os.getenv("AI_MOCK_MODE", "false").lower() == "true"
+    AI_DAILY_API_LIMIT = _get_ai_int("AI_DAILY_API_LIMIT", 50)
+    OPENAI_MAX_OUTPUT_TOKENS = _get_ai_int("OPENAI_MAX_OUTPUT_TOKENS", 2000)
+    AI_REQUEST_MAX_BYTES = _get_ai_int("AI_REQUEST_MAX_BYTES", 16384)
+    OPENAI_MAX_PAYLOAD_BYTES = _get_ai_int("OPENAI_MAX_PAYLOAD_BYTES", 65536)
+    AI_TRUST_RAILWAY_REAL_IP = _get_bool("AI_TRUST_RAILWAY_REAL_IP")
+    AI_TRUSTED_PROXY_CIDRS = os.getenv("AI_TRUSTED_PROXY_CIDRS", "")
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads/menu")
     RAILWAY_DEMO_BOOTSTRAP = _get_bool("RAILWAY_DEMO_BOOTSTRAP", default=False)

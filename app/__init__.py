@@ -5,7 +5,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config import Config
 from app.extensions import csrf
 from app.routes.admin_routes import admin_bp
-from app.routes.ai_routes import ai_bp
+from app.routes.ai_routes import ai_bp, check_ai_request_body
 from app.routes.order_routes import order_bp
 from app.routes.public_routes import public_bp
 from app.routes.reservation_routes import reservation_bp
@@ -14,6 +14,7 @@ from app.routes.reservation_routes import reservation_bp
 def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    app.before_request(check_ai_request_body)
     csrf.init_app(app)
 
     if app.config.get("TRUST_PROXY_HEADERS"):

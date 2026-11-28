@@ -1,15 +1,25 @@
 import json
 import time
 from collections import defaultdict, deque
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from math import ceil
+from zoneinfo import ZoneInfo
 
 from flask import current_app
 
+from app.repositories.ai_usage_repository import AiUsageRepository
 from app.services.menu_service import MenuService
 
 
 class AIRateLimitError(ValueError):
     pass
+
+
+class AIDailyLimitError(AIRateLimitError):
+    def __init__(self, retry_after):
+        super().__init__("今日 AI 推薦額度已用完，請明天再試")
+        self.retry_after = retry_after
 
 
 class AIUnavailableError(RuntimeError):
@@ -191,31 +201,81 @@ class AiRecommendationService:
     @classmethod
     def _build_openai_recommendation(cls, request_data, menu_items):
         started_at = time.perf_counter()
+        model = current_app.config["OPENAI_MODEL"]
+        response = None
+        status = "configuration_error"
         try:
-            raw_result = cls._call_openai(request_data, menu_items)
+            limit = current_app.config.get("AI_DAILY_API_LIMIT", 50)
+            tokens = current_app.config.get("OPENAI_MAX_OUTPUT_TOKENS", 2000)
+            payload_limit = current_app.config.get("OPENAI_MAX_PAYLOAD_BYTES", 65536)
+            if (
+                type(limit) is not int or not 0 <= limit <= 4_294_967_295
+                or type(tokens) is not int or tokens < 16
+                or type(payload_limit) is not int or payload_limit <= 0
+            ):
+                raise AIUnavailableError("AI 推薦目前尚未啟用")
+            if limit == 0:
+                status = "paused"
+                raise AIUnavailableError("AI 推薦目前暫停服務")
+
+            status = "payload_rejected"
+            payload = cls._openai_request(model, request_data, menu_items, tokens)
+            body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            if len(body) > payload_limit:
+                raise AIUnavailableError("AI 目前無法處理完整菜單，請稍後再試")
+
+            status = "upstream_error"
+            client = cls._create_openai_client()
+            status = "usage_store_error"
+            try:
+                now = datetime.now(ZoneInfo("Asia/Taipei"))
+                reserved = AiUsageRepository.reserve(now.date(), limit)
+            except Exception:
+                raise AIUnavailableError("AI 推薦目前暫時無法使用，請稍後再試") from None
+            if not reserved:
+                status = "quota_exhausted"
+                midnight = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+                raise AIDailyLimitError(ceil((midnight - now).total_seconds()))
+
+            status = "upstream_error"
+            response = client.responses.create(**payload)
+            raw_result = cls._parse_openai_response(response)
             result = cls.validate_ai_items(
                 request_data,
                 raw_result.get("items", []),
                 reason=raw_result.get("reason", ""),
             )
-        except AIUnavailableError:
+            status = "success"
+            return result
+        except (AIUnavailableError, AIDailyLimitError):
             raise
         except Exception as exc:
-            raise cls._friendly_openai_error(exc) from exc
+            raise cls._friendly_openai_error(exc) from None
+        finally:
+            cls._log_usage(model, status, response, started_at)
 
-        current_app.logger.info(
-            "OpenAI recommendation completed: items=%s duration_ms=%s",
-            len(result.get("items", [])),
-            int((time.perf_counter() - started_at) * 1000),
-        )
-        return result
+    @staticmethod
+    def _log_usage(model, status, response, started_at):
+        usage = getattr(response, "usage", None)
+        event = {
+            "event": "ai_recommendation_usage",
+            "status": status,
+            "model": model,
+            "duration_ms": int((time.perf_counter() - started_at) * 1000),
+        }
+        for field in ("input_tokens", "output_tokens", "total_tokens"):
+            value = getattr(usage, field, None)
+            event[field] = value if type(value) is int and value >= 0 else None
+        log = current_app.logger.info if status == "success" else current_app.logger.warning
+        log("%s", json.dumps(event))
 
     @classmethod
-    def _call_openai(cls, request_data, menu_items):
-        client = cls._create_openai_client()
-        response = client.responses.create(
-            model=current_app.config["OPENAI_MODEL"],
-            input=[
+    def _openai_request(cls, model, request_data, menu_items, tokens):
+        return {
+            "model": model,
+            "max_output_tokens": tokens,
+            "truncation": "disabled",
+            "input": [
                 {
                     "role": "system",
                     "content": (
@@ -255,7 +315,7 @@ class AiRecommendationService:
                     ),
                 },
             ],
-            text={
+            "text": {
                 "format": {
                     "type": "json_schema",
                     "name": "restaurant_menu_recommendation",
@@ -263,8 +323,7 @@ class AiRecommendationService:
                     "schema": cls._openai_response_schema(),
                 }
             },
-        )
-        return cls._parse_openai_response(response)
+        }
 
     @classmethod
     def _create_openai_client(cls):
@@ -276,6 +335,7 @@ class AiRecommendationService:
         kwargs = {
             "api_key": current_app.config["OPENAI_API_KEY"],
             "timeout": 20.0,
+            "max_retries": 0,
         }
         base_url = str(current_app.config.get("OPENAI_API_BASE_URL") or "").strip()
         if base_url:
@@ -344,6 +404,8 @@ class AiRecommendationService:
 
     @classmethod
     def _parse_openai_response(cls, response):
+        if getattr(response, "status", None) not in (None, "completed"):
+            raise AIUnavailableError("AI 推薦目前暫時無法使用")
         output_text = getattr(response, "output_text", None)
         if not output_text:
             raise AIUnavailableError("AI 推薦目前暫時無法使用")
@@ -363,7 +425,6 @@ class AiRecommendationService:
     def _friendly_openai_error(exc):
         error_type = type(exc).__name__
         safe_type = error_type.lower()
-        current_app.logger.warning("OpenAI recommendation failed: error_type=%s", error_type)
 
         if "authentication" in safe_type or "permission" in safe_type:
             return AIUnavailableError("AI 推薦目前尚未啟用")
@@ -674,13 +735,8 @@ class AiRecommendationService:
         if mode not in cls.MODES:
             raise ValueError("AI 推薦模式不正確")
 
-        party_size = cls._parse_int(payload.get("party_size"), "用餐人數", allow_empty=False)
-        if party_size < 1 or party_size > 20:
-            raise ValueError("用餐人數必須介於 1 到 20")
-
-        budget = cls._parse_int(payload.get("budget", 0), "預算")
-        if budget < 0 or budget > 100000:
-            raise ValueError("預算必須介於 0 到 100000")
+        party_size = cls._parse_int(payload.get("party_size"), "用餐人數", 1, 20, allow_empty=False)
+        budget = cls._parse_int(payload.get("budget", 0), "預算", 0, 100000)
 
         message = str(payload.get("message") or "").strip()
         if len(message) > cls.MAX_TEXT_LENGTH:
@@ -734,7 +790,7 @@ class AiRecommendationService:
         return normalized
 
     @staticmethod
-    def _parse_int(value, label, allow_empty=True):
+    def _parse_int(value, label, minimum, maximum, *, allow_empty=True):
         if isinstance(value, bool):
             raise ValueError(f"{label}必須是數字")
         try:
@@ -743,11 +799,15 @@ class AiRecommendationService:
                     raise ValueError(f"{label}必須是數字")
                 return 0
             parsed = Decimal(str(value))
-            if not parsed.is_finite() or parsed != parsed.to_integral_value():
+            if not parsed.is_finite():
                 raise ValueError
-            return int(parsed)
         except (TypeError, ValueError, InvalidOperation) as exc:
             raise ValueError(f"{label}必須是數字") from exc
+        if not minimum <= parsed <= maximum:
+            raise ValueError(f"{label}必須介於 {minimum} 到 {maximum}")
+        if parsed != parsed.to_integral_value():
+            raise ValueError(f"{label}必須是數字")
+        return int(parsed)
 
     @staticmethod
     def _normalize_quantity(value):
